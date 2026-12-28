@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#141926">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Vikingferd — Handteikna viking-eventyr</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" aria-label="Vikingferd spelbrett"></canvas>
+
+    <!-- Minimal top-bar icons (clean, unobtrusive on both mobile and PC) -->
+    <div id="top-bar">
+      <div id="hud-badges" aria-live="polite">
+        <span class="badge" id="badge-zone">Vikingbryggja</span>
+        <span class="badge badge-rune" id="badge-runes" title="Funne vikingfakta">ᚱ 0/5</span>
+        <span class="badge badge-dash hidden" id="badge-dash" title="Skjold-dash opplåst">🛡 Dash</span>
+      </div>
+      <div id="top-actions">
+        <button class="icon-btn" id="btn-retry" type="button" aria-label="Tilbake til varde (R)" title="Siste varde (R)">↺</button>
+        <button class="icon-btn" id="btn-mute" type="button" aria-label="Lyd av/på (M)" title="Lyd av/på">🔊</button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Kart og pause (Esc)" title="Kart og pause">☰</button>
+      </div>
+    </div>
+
+    <!-- Ephemeral comic-ink contextual prompt (fades automatically) -->
+    <div id="prompt-pill" class="hidden" aria-live="polite"></div>
+
+    <!-- Comic speech / Viking-fact popup (tap/E/Space to dismiss) -->
+    <div id="dialogue-card" class="hidden" role="dialog" aria-live="polite">
+      <div id="dialogue-speaker"></div>
+      <div id="dialogue-text"></div>
+      <div id="dialogue-hint">Trykk [E] eller rør for å halde fram</div>
+    </div>
+
+    <!-- Title screen overlay (hand-inked storybook feel, instant start) -->
+    <div id="title-overlay">
+      <div class="title-card">
+        <div class="title-kicker">EIT HANDTEIKNA NORSK VIKING-EVENTYR</div>
+        <h1>VIKINGFERD</h1>
+        <p class="title-sub">Hjelp Tore og valpen Snute frå vikingbryggja, gjennom den sokne langskipshola og tordenskyene, heilt fram til gildehallen!</p>
+        <button id="btn-start" class="primary-btn" type="button">Legg ut på tokt</button>
+        <div class="title-controls">
+          <span>PC: A/D · Mellomrom · Shift (Dash) · E (Lykt)</span>
+          <span>Mobil: Bruk tommelknappane (best i landskapsmodus)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finale replay card -->
+    <div id="finale-overlay" class="hidden">
+      <div class="title-card">
+        <div class="title-kicker">GILDEHALLEN FEIRAR!</div>
+        <h2>BRØNNSKALDEN SKRIV SOGA DI</h2>
+        <p id="finale-stats" class="title-sub"></p>
+        <button id="btn-replay" class="primary-btn" type="button">Spel igjen</button>
+      </div>
+    </div>
+
+    <!-- Pause / Map / Zone Select / Accessibility overlay -->
+    <div id="pause-overlay" class="hidden" role="dialog" aria-modal="true">
+      <div class="pause-panel">
+        <div class="pause-header">
+          <h2>VIKINGFERD</h2>
+          <button id="btn-resume" class="primary-btn small" type="button">Hald fram</button>
+        </div>
+        <div class="pause-grid">
+          <div class="pause-col">
+            <h3>Verdskart</h3>
+            <canvas id="minimap" width="320" height="110"></canvas>
+            <h3>Hopp til sone (hurtigtest)</h3>
+            <div id="zone-buttons" class="zone-list"></div>
+          </div>
+          <div class="pause-col">
+            <h3>Innstillingar</h3>
+            <label class="toggle-row"><input type="checkbox" id="opt-touch"> <span>Vis berøringsknappar</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-big-touch"> <span>Større mobilknappar</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-reduced"> <span>Redusert rørsle</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-mute"> <span>Lyd av</span></label>
+            <div class="pause-actions">
+              <button id="btn-pause-retry" class="sec-btn" type="button">Til siste varde (R)</button>
+              <button id="btn-pause-reset" class="sec-btn" type="button">Start heile toktet på nytt</button>
+            </div>
+            <div class="facts-counter" id="pause-facts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile multi-touch thumb controls (auto-enabled on touch devices) -->
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <div class="touch-left">
+        <button class="t-btn t-move" data-act="left" type="button" aria-label="Venstre">◀</button>
+        <button class="t-btn t-move" data-act="right" type="button" aria-label="Høgre">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="t-btn t-act t-dash hidden" id="t-btn-dash" data-act="dash" type="button" aria-label="Skjold-dash">🛡</button>
+        <button class="t-btn t-act t-lamp" data-act="lantern" type="button" aria-label="Lykt / Snakk">🔥<small>Lykt</small></button>
+        <button class="t-btn t-act t-jump" data-act="jump" type="button" aria-label="Hopp">▲<small>Hopp</small></button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

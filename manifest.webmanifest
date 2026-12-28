@@ -1,0 +1,18 @@
+{
+  "name": "Vikingferd",
+  "short_name": "Vikingferd",
+  "description": "Handteikna norsk vikingtid-plattformer og smågåter på mobil og PC.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#141926",
+  "theme_color": "#141926",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
