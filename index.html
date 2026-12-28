@@ -1,91 +1,118 @@
 <!doctype html>
-<html lang="nn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#141926">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Vikingferd — Handteikna viking-eventyr</title>
+  <title>Vikingferd — A Hand-Inked Norse Metroidvania</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div id="stage">
-    <canvas id="game" aria-label="Vikingferd spelbrett"></canvas>
+    <canvas id="game" aria-label="Vikingferd game canvas"></canvas>
 
-    <!-- Minimal top-bar icons (clean, unobtrusive on both mobile and PC) -->
+    <!-- Sleek Hollow Knight x Ori top HUD -->
     <div id="top-bar">
-      <div id="hud-badges" aria-live="polite">
-        <span class="badge" id="badge-zone">Vikingbryggja</span>
-        <span class="badge badge-rune" id="badge-runes" title="Funne vikingfakta">ᚱ 0/5</span>
-        <span class="badge badge-dash hidden" id="badge-dash" title="Skjold-dash opplåst">🛡 Dash</span>
+      <div id="hud-left">
+        <div id="spirit-vessel" class="spirit-vessel" role="meter" aria-label="Rune-Spirit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Rune-Spirit — Press [F]/[Q] at 35+ to Focus Heal">
+          <div id="spirit-fill" class="spirit-fill"></div>
+          <div class="spirit-glint" aria-hidden="true"></div>
+          <span class="spirit-glyph" aria-hidden="true">ᛟ</span>
+        </div>
+
+        <div id="hud-stats">
+          <div id="hud-hearts" class="hud-hearts" aria-label="Health: 5 of 5 masks">
+            <span class="mask-heart full" data-idx="0" aria-hidden="true"></span>
+            <span class="mask-heart full" data-idx="1" aria-hidden="true"></span>
+            <span class="mask-heart full" data-idx="2" aria-hidden="true"></span>
+            <span class="mask-heart full" data-idx="3" aria-hidden="true"></span>
+            <span class="mask-heart full" data-idx="4" aria-hidden="true"></span>
+          </div>
+          <div id="hud-badges" aria-live="polite">
+            <span class="badge badge-shards" id="badge-shards" title="Spirit Shards collected">✦ 0</span>
+            <span class="badge badge-rune" id="badge-runes" title="Viking Lore discovered">ᚱ 0/5</span>
+            <span class="badge badge-zone" id="badge-zone">Viking Harbor</span>
+            <span class="badge badge-dash hidden" id="badge-dash" title="Skjold-Dash unlocked">🛡 Dash</span>
+          </div>
+        </div>
       </div>
+
       <div id="top-actions">
-        <button class="icon-btn" id="btn-retry" type="button" aria-label="Tilbake til varde (R)" title="Siste varde (R)">↺</button>
-        <button class="icon-btn" id="btn-mute" type="button" aria-label="Lyd av/på (M)" title="Lyd av/på">🔊</button>
-        <button class="icon-btn" id="btn-pause" type="button" aria-label="Kart og pause (Esc)" title="Kart og pause">☰</button>
+        <button class="icon-btn" id="btn-retry" type="button" aria-label="Return to Last Varde (R)" title="Last Varde (R)">↺</button>
+        <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle Sound (M)" title="Sound On/Off (M)">🔊</button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="World Map &amp; Pause (Esc)" title="Map &amp; Pause (Esc)">☰</button>
       </div>
     </div>
 
-    <!-- Ephemeral comic-ink contextual prompt (fades automatically) -->
+    <!-- Ephemeral hand-inked contextual prompt pill -->
     <div id="prompt-pill" class="hidden" aria-live="polite"></div>
 
-    <!-- Comic speech / Viking-fact popup (tap/E/Space to dismiss) -->
+    <!-- Animated Talking NPC & Lore Dialogue Card -->
     <div id="dialogue-card" class="hidden" role="dialog" aria-live="polite">
-      <div id="dialogue-speaker"></div>
-      <div id="dialogue-text"></div>
-      <div id="dialogue-hint">Trykk [E] eller rør for å halde fram</div>
+      <div class="dialogue-portrait-frame">
+        <canvas id="dialogue-portrait" width="76" height="76"></canvas>
+      </div>
+      <div class="dialogue-body">
+        <div class="dialogue-top">
+          <div id="dialogue-speaker"></div>
+          <div id="dialogue-page">1 / 1</div>
+        </div>
+        <div id="dialogue-text"></div>
+        <div id="dialogue-hint">Tap or press [E]</div>
+      </div>
     </div>
 
-    <!-- Title screen overlay (hand-inked storybook feel, instant start) -->
+    <!-- Title screen overlay -->
     <div id="title-overlay">
       <div class="title-card">
-        <div class="title-kicker">EIT HANDTEIKNA NORSK VIKING-EVENTYR</div>
+        <div class="title-kicker">A HAND-INKED NORSE METROIDVANIA</div>
         <h1>VIKINGFERD</h1>
-        <p class="title-sub">Hjelp Tore og valpen Snute frå vikingbryggja, gjennom den sokne langskipshola og tordenskyene, heilt fram til gildehallen!</p>
-        <button id="btn-start" class="primary-btn" type="button">Legg ut på tokt</button>
+        <p class="title-sub">Guide young Viking Tore and his loyal pup Snute across five Norse realms — master Wind-Leap, 4-way Rune-Blade pogo combat, and Skjold-Dash to vanquish Jarl Skallagrim and sound the Great Bronze Lur!</p>
+        <button id="btn-start" class="primary-btn" type="button">Set Sail</button>
         <div class="title-controls">
-          <span>PC: A/D · Mellomrom · Shift (Dash) · E (Lykt)</span>
-          <span>Mobil: Bruk tommelknappane (best i landskapsmodus)</span>
+          <span>PC: A/D Move · W/S Aim · Space Jump/Wind-Leap · J/Z Slash (Down-Pogo!) · Shift Dash · F Heal · E Talk</span>
+          <span>Mobile: Ergonomic multi-touch controls (best in landscape) · Gamepad supported</span>
         </div>
       </div>
     </div>
 
-    <!-- Finale replay card -->
+    <!-- Finale replay overlay -->
     <div id="finale-overlay" class="hidden">
       <div class="title-card">
-        <div class="title-kicker">GILDEHALLEN FEIRAR!</div>
-        <h2>BRØNNSKALDEN SKRIV SOGA DI</h2>
+        <div class="title-kicker">THE GREAT MEAD HALL REJOICES!</div>
+        <h2>THE SKALDS SING YOUR SAGA</h2>
         <p id="finale-stats" class="title-sub"></p>
-        <button id="btn-replay" class="primary-btn" type="button">Spel igjen</button>
+        <button id="btn-replay" class="primary-btn" type="button">Sail Again</button>
       </div>
     </div>
 
-    <!-- Pause / Map / Zone Select / Accessibility overlay -->
+    <!-- Pause / World Map / Zone Select / Settings overlay -->
     <div id="pause-overlay" class="hidden" role="dialog" aria-modal="true">
       <div class="pause-panel">
         <div class="pause-header">
           <h2>VIKINGFERD</h2>
-          <button id="btn-resume" class="primary-btn small" type="button">Hald fram</button>
+          <button id="btn-resume" class="primary-btn small" type="button">Resume</button>
         </div>
         <div class="pause-grid">
           <div class="pause-col">
-            <h3>Verdskart</h3>
+            <h3>World Map</h3>
             <canvas id="minimap" width="320" height="110"></canvas>
-            <h3>Hopp til sone (hurtigtest)</h3>
+            <h3>Warp to Zone</h3>
             <div id="zone-buttons" class="zone-list"></div>
           </div>
           <div class="pause-col">
-            <h3>Innstillingar</h3>
-            <label class="toggle-row"><input type="checkbox" id="opt-touch"> <span>Vis berøringsknappar</span></label>
-            <label class="toggle-row"><input type="checkbox" id="opt-big-touch"> <span>Større mobilknappar</span></label>
-            <label class="toggle-row"><input type="checkbox" id="opt-reduced"> <span>Redusert rørsle</span></label>
-            <label class="toggle-row"><input type="checkbox" id="opt-mute"> <span>Lyd av</span></label>
+            <h3>Settings</h3>
+            <label class="toggle-row"><input type="checkbox" id="opt-touch"> <span>Show touch controls</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-big-touch"> <span>Larger mobile buttons</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-reduced"> <span>Reduced motion</span></label>
+            <label class="toggle-row"><input type="checkbox" id="opt-mute"> <span>Mute sound</span></label>
             <div class="pause-actions">
-              <button id="btn-pause-retry" class="sec-btn" type="button">Til siste varde (R)</button>
-              <button id="btn-pause-reset" class="sec-btn" type="button">Start heile toktet på nytt</button>
+              <button id="btn-pause-retry" class="sec-btn" type="button">Return to Last Varde (R)</button>
+              <button id="btn-pause-reset" class="sec-btn" type="button">Restart Entire Voyage</button>
             </div>
             <div class="facts-counter" id="pause-facts"></div>
           </div>
@@ -93,16 +120,25 @@
       </div>
     </div>
 
-    <!-- Mobile multi-touch thumb controls (auto-enabled on touch devices) -->
+    <!-- Ergonomic mobile multi-touch controls (auto-enabled on touch devices) -->
     <div id="touch-controls" class="hidden" aria-hidden="true">
       <div class="touch-left">
-        <button class="t-btn t-move" data-act="left" type="button" aria-label="Venstre">◀</button>
-        <button class="t-btn t-move" data-act="right" type="button" aria-label="Høgre">▶</button>
+        <button class="t-btn t-down" id="t-btn-down" data-act="down" type="button" aria-label="Aim Down / Pogo">▼<small>Pogo</small></button>
+        <div class="touch-move-row">
+          <button class="t-btn t-move" data-act="left" type="button" aria-label="Move Left">◀</button>
+          <button class="t-btn t-move" data-act="right" type="button" aria-label="Move Right">▶</button>
+        </div>
       </div>
       <div class="touch-right">
-        <button class="t-btn t-act t-dash hidden" id="t-btn-dash" data-act="dash" type="button" aria-label="Skjold-dash">🛡</button>
-        <button class="t-btn t-act t-lamp" data-act="lantern" type="button" aria-label="Lykt / Snakk">🔥<small>Lykt</small></button>
-        <button class="t-btn t-act t-jump" data-act="jump" type="button" aria-label="Hopp">▲<small>Hopp</small></button>
+        <div class="touch-right-top">
+          <button class="t-btn t-act t-heal dim" id="t-btn-heal" data-act="heal" type="button" aria-label="Focus Heal">✨<small>Heal</small></button>
+          <button class="t-btn t-act t-dash hidden" id="t-btn-dash" data-act="dash" type="button" aria-label="Skjold-Dash">🛡<small>Dash</small></button>
+          <button class="t-btn t-act t-lamp" id="t-btn-lantern" data-act="lantern" type="button" aria-label="Lantern / Talk">🔥<small>Lantern</small></button>
+        </div>
+        <div class="touch-right-main">
+          <button class="t-btn t-main t-attack" id="t-btn-attack" data-act="attack" type="button" aria-label="Rune-Blade Slash">⚔<small>Slash</small></button>
+          <button class="t-btn t-main t-jump" id="t-btn-jump" data-act="jump" type="button" aria-label="Jump / Wind-Leap">▲<small>Jump</small></button>
+        </div>
       </div>
     </div>
   </div>
